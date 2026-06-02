@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>양주 장흥농협 이벤트 - 당첨 쿠폰 확인</title>
+    <meta name="description" content="양주 장흥농협 이벤트 당첨 쿠폰을 확인해보세요!">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 쿠폰 페이지 개별 스타일링 */
+        body {
+            background: linear-gradient(135deg, #091310 0%, #002d28 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .coupon-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .panel {
+            max-width: 100%;
+            padding: 30px 24px;
+        }
+
+        .coupon-title {
+            color: #00ffd2;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .coupon-instruction {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .scratch-box {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.1), 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .coupon-hidden-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            z-index: 5;
+            color: #0c2461;
+        }
+
+        .brand-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .gift-name {
+            font-size: 22px;
+            font-weight: 900;
+            color: #1e3799;
+            margin-bottom: 8px;
+        }
+
+        .code-display {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px dashed #008577;
+            padding: 6px 16px;
+            border-radius: 8px;
+            letter-spacing: 2px;
+            color: #008577;
+        }
+
+        .action-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 성공 시 축하 메시지 */
+        .celebration-msg {
+            color: #00ffd2;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            height: 22px;
+        }
+        
+        .celebration-msg.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="coupon-container">
+        <div class="panel">
+            <span style="font-size: 32px; margin-bottom: 10px;">🎁</span>
+            <h1 class="coupon-title">축하합니다! 이벤트 당첨</h1>
+            <p class="coupon-instruction">아래 은색 복권을 손가락이나 마우스로 슥슥 긁어 코드를 확인하세요!</p>
+            
+            <!-- 스크래치 복권 컨테이너 -->
+            <div class="scratch-box">
+                <!-- 숨겨진 실물 쿠폰 정보 -->
+                <div class="coupon-hidden-content">
+                    <span class="brand-name">NH농협은행 양주 장흥농협</span>
+                    <span class="gift-name">주요통화 최대 90% 환율 우대 쿠폰</span>
+                    <span class="code-display" id="coupon-code-val">NH-RUNNER-90</span>
+                </div>
+                <!-- 긁어낼 은박 스크래치 캔버스 -->
+                <canvas id="scratch-canvas"></canvas>
+            </div>
+
+            <p id="status-msg" class="celebration-msg">🎉 축하합니다! 은박이 완전히 긁혔습니다!</p>
+
+            <div class="action-area">
+                <button id="copy-btn" class="btn" style="background: linear-gradient(135deg, #f5a623 0%, #ff793f 100%); box-shadow: 0 4px 15px rgba(245, 166, 35, 0.4);" disabled>📋 쿠폰 코드 복사하기</button>
+                <button id="use-btn" class="btn" disabled onclick="window.open('https://smartmarket.nonghyup.com', '_blank')">📲 농협 스마트뱅킹에서 사용하기</button>
+                <button onclick="window.location.href='index.html'" class="btn btn-secondary">🏠 러너 게임 다시 시작</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        const codeDisplay = document.getElementById('coupon-code-val');
+        const copyBtn = document.getElementById('copy-btn');
+        const useBtn = document.getElementById('use-btn');
+        const statusMsg = document.getElementById('status-msg');
+        
+        let isDrawing = false;
+        let isScratchedOff = false;
+        
+        // 캔버스 크기 조정
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            drawOverlay();
+        }
+        
+        // 은박 레이어 드로잉
+        function drawOverlay() {
+            // 은박 그라데이션
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#bdc3c7');
+            grad.addColorStop(0.5, '#eaeaea');
+            grad.addColorStop(1, '#95a5a6');
+            
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 패턴 점선/노이즈 효과 추가
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            for (let i = 0; i < canvas.width; i += 4) {
+                for (let j = 0; j < canvas.height; j += 4) {
+                    if (Math.random() > 0.5) {
+                        ctx.fillRect(i, j, 2, 2);
+                    }
+                }
+            }
+            
+            // 안내 텍스트
+            ctx.font = 'bold 16px "Noto Sans KR", sans-serif';
+            ctx.fillStyle = '#7f8c8d';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('여기를 슥슥 긁어보세요!', canvas.width / 2, canvas.height / 2);
+        }
+        
+        // 긁기 인터랙션 시작
+        function startScratch(e) {
+            isDrawing = true;
+            scratch(e);
+            playScratchSound();
+        }
+        
+        function endScratch() {
+            isDrawing = false;
+            checkScratchPercentage();
+        }
+        
+        function scratch(e) {
+            if (!isDrawing || isScratchedOff) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            // 터치와 마우스 좌표 계산 통합
+            let clientX, clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+            
+            // 긁어내기 모드 설정
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 20, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // 긁힌 비율 확인
+        function checkScratchPercentage() {
+            if (isScratchedOff) return;
+            
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imgData.data;
+            let transparentPixels = 0;
+            
+            // 알파 채널이 0인 픽셀 수 카운팅
+            for (let i = 3; i < pixels.length; i += 4) {
+                if (pixels[i] === 0) {
+                    transparentPixels++;
+                }
+            }
+            
+            const totalPixels = canvas.width * canvas.height;
+            const percentage = (transparentPixels / totalPixels) * 100;
+            
+            // 55% 이상 긁혔으면 자동으로 완전히 지우고 활성화
+            if (percentage > 55) {
+                revealCoupon();
+            }
+        }
+        
+        function revealCoupon() {
+            isScratchedOff = true;
+            canvas.style.transition = 'opacity 0.6s ease';
+            canvas.style.opacity = '0';
+            
+            setTimeout(() => {
+                canvas.style.display = 'none';
+            }, 600);
+            
+            // 성공 사운드 및 버튼 활성화
+            playRevealSound();
+            statusMsg.classList.add('show');
+            copyBtn.disabled = false;
+            useBtn.disabled = false;
+        }
+        
+        // 클립보드 복사
+        copyBtn.addEventListener('click', () => {
+            const tempInput = document.createElement('input');
+            tempInput.value = codeDisplay.innerText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            
+            alert('📋 쿠폰 코드가 클립보드에 복사되었습니다: ' + codeDisplay.innerText);
+            playScratchSound();
+        });
+        
+        // --- Web Audio 사운드 합성기 ---
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+        
+        // 슥슥 긁는 서걱서걱한 백색소음 합성
+        function playScratchSound() {
+            initAudio();
+            if (audioCtx.state === 'suspended') return;
+            
+            const now = audioCtx.currentTime;
+            
+            // 짧은 노이즈 버퍼 생성 (사각거리는 소리 시뮬레이션)
+            const bufferSize = audioCtx.sampleRate * 0.05; // 0.05초
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            
+            // 저역/고역 통과 필터로 부드럽게 만들기
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1000;
+            filter.Q.value = 1.0;
+            
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+            
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            noise.start(now);
+        }
+        
+        // 복권 해제 성공 맑은 차임벨 소리
+        function playRevealSound() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            notes.forEach((freq, index) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                gain.gain.setValueAtTime(0.12, now + index * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 0.3);
+                
+                osc.start(now + index * 0.08);
+                osc.stop(now + index * 0.08 + 0.35);
+            });
+        }
+        
+        // 이벤트 바인딩
+        canvas.addEventListener('mousedown', startScratch);
+        canvas.addEventListener('mousemove', scratch);
+        canvas.addEventListener('mouseup', endScratch);
+        canvas.addEventListener('mouseleave', endScratch);
+        
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            startScratch(e);
+        });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            scratch(e);
+        });
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            endScratch();
+        });
+        
+        window.addEventListener('load', () => {
+            resizeCanvas();
+        });
+        window.addEventListener('resize', resizeCanvas);
+    </script>
+</body>
+</html>

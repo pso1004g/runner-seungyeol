@@ -1,0 +1,571 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap');
+
+:root {
+    --primary: #008577; /* 농협 고유 Teal */
+    --primary-light: #00a896;
+    --primary-dark: #025048;
+    --primary-glow: rgba(0, 133, 119, 0.4);
+    --secondary: #ffaf40; /* 골드 오렌지 (포인트) */
+    --accent: #ff5252; /* 레드 (장애물/경고) */
+    --bg-dark: #091310;
+    --card-bg: rgba(15, 32, 27, 0.85);
+    --glass: rgba(255, 255, 255, 0.1);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --text-light: #f5f6fa;
+    --text-muted: #a4b0be;
+    --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --font-primary: 'Noto Sans KR', sans-serif;
+    --font-display: 'Outfit', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+body {
+    font-family: var(--font-primary);
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- 메인 게임 래퍼 --- */
+.game-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    height: 100vh;
+    max-height: 600px;
+    background: #002d28;
+    border-radius: 0px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+@media (min-width: 801px) {
+    .game-wrapper {
+        border-radius: 24px;
+        border: 2px solid var(--glass-border);
+        height: 90vh;
+    }
+}
+
+/* --- 화면 구조 (Screen Manager) --- */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    background: rgba(9, 19, 16, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 30px;
+    text-align: center;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* --- 글래스모피즘 패널 --- */
+.panel {
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 30px;
+    width: 90%;
+    max-width: 440px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.game-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    background: linear-gradient(to right, #00ffd2, var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px var(--primary-glow);
+}
+
+.game-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+.game-desc {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 15px;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.game-desc h4 {
+    color: var(--secondary);
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+.game-desc ul {
+    list-style: none;
+}
+
+.game-desc li {
+    position: relative;
+    padding-left: 14px;
+    margin-bottom: 4px;
+}
+
+.game-desc li::before {
+    content: "•";
+    color: var(--primary-light);
+    position: absolute;
+    left: 2px;
+}
+
+/* --- 공통 프리미엄 버튼 --- */
+.btn {
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: 15px;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    width: 100%;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 168, 150, 0.3);
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 168, 150, 0.5);
+    filter: brightness(1.15);
+}
+
+.btn-secondary {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
+    margin-top: 10px;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: none;
+}
+
+/* --- 게임 스테이지 영역 --- */
+#game-stage-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #091310;
+    display: none;
+}
+
+#game-stage-screen.active {
+    display: block;
+}
+
+#game-stage {
+    width: 100%;
+    height: 340px;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(to bottom, #031411 0%, #004d43 60%, #008577 100%);
+    border-bottom: 24px solid #015c52;
+    overflow: hidden;
+    box-shadow: inset 0 -10px 20px rgba(0,0,0,0.3);
+}
+
+/* 움직이는 그리드 바닥선 */
+#floor-grid {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 20px;
+    background-image: linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 40px 100%;
+    animation: scrollFloor 1s linear infinite;
+    animation-play-state: paused;
+}
+
+/* --- 캐릭터: 박승열 계장님 (러닝 피규어 형태) --- */
+#player {
+    width: 60px;
+    height: 100px;
+    position: absolute;
+    bottom: 0px;
+    left: 60px;
+    z-index: 5;
+    will-change: bottom, transform;
+}
+
+/* 머리 크롭 설정 */
+.character-head {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    position: absolute;
+    top: 0;
+    left: 8px;
+    z-index: 10;
+    background-size: cover;
+    background-position: center;
+}
+
+#player .character-head {
+    background-image: url('pys.jpg');
+    /* 박승열 계장님 얼굴 크롭 세부조정 (상하이 야경 하늘에서 중앙 얼굴 위치로 수정) */
+    background-size: 260% 260%;
+    background-position: 58% 54%;
+}
+
+/* 몸통 및 팔다리 공통 레이아웃 */
+.character-body {
+    width: 100%;
+    height: 56px;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+}
+
+/* 남성용 수트 상체 */
+.character-body .torso {
+    width: 22px;
+    height: 32px;
+    background: var(--primary);
+    border-radius: 6px;
+    position: absolute;
+    top: 0;
+    left: 19px;
+    z-index: 8;
+}
+
+/* 빨간색 넥타이 데코 */
+.character-body .torso::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 9px;
+    width: 4px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 0 0 2px 2px;
+}
+
+/* 팔 흔들기 애니메이션 */
+.character-body .arm {
+    width: 6px;
+    height: 20px;
+    background: var(--primary-light);
+    border-radius: 3px;
+    position: absolute;
+    top: 2px;
+    transform-origin: top center;
+}
+
+.character-body .arm.left {
+    left: 14px;
+    z-index: 7;
+    animation: swingLeft 0.45s ease-in-out infinite alternate;
+}
+
+.character-body .arm.right {
+    left: 40px;
+    z-index: 9;
+    animation: swingRight 0.45s ease-in-out infinite alternate;
+}
+
+/* 다리 달리기 애니메이션 */
+.character-body .leg {
+    width: 7px;
+    height: 24px;
+    background: var(--primary-dark);
+    border-radius: 3.5px;
+    position: absolute;
+    top: 30px;
+    transform-origin: top center;
+}
+
+.character-body .leg.left {
+    left: 17px;
+    z-index: 6;
+    animation: runLeft 0.45s ease-in-out infinite alternate;
+}
+
+.character-body .leg.right {
+    left: 36px;
+    z-index: 7;
+    animation: runRight 0.45s ease-in-out infinite alternate;
+}
+
+/* --- 여성용(채승연 계장님) 몸체 커스터마이징 --- */
+#target-npc {
+    width: 60px;
+    height: 100px;
+    position: absolute;
+    bottom: 0px;
+    right: -70px;
+    z-index: 5;
+    display: none;
+    will-change: left;
+}
+
+#target-npc .character-head {
+    background-image: url('csy.jpg');
+    /* 채승연 계장님 얼굴 크롭 세부조정 */
+    background-size: 200% 200%;
+    background-position: 55% 42%;
+    border-color: #ffe066;
+    box-shadow: 0 0 12px rgba(255, 224, 102, 0.5);
+}
+
+.character-body.female .torso {
+    background: #2c3e50; /* 단정한 검은색 가디건/스웨터 */
+}
+
+/* 가디건 금추 데코 */
+.character-body.female .torso::before {
+    background: #ffe066;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    left: 9px;
+    top: 6px;
+    box-shadow: 0 6px 0 #ffe066, 0 12px 0 #ffe066;
+}
+
+.character-body.female .arm {
+    background: #34495e;
+}
+
+.character-body.female .leg {
+    background: #1a252f;
+}
+
+/* 러닝 모션 진동 애니메이션 */
+#player.running {
+    animation: runMotion 0.4s linear infinite;
+}
+
+/* 점프 시 팔다리 고정 모션 연출 */
+#player.jumping .character-body .leg.left {
+    animation-play-state: paused;
+    transform: rotate(-30deg);
+}
+
+#player.jumping .character-body .leg.right {
+    animation-play-state: paused;
+    transform: rotate(45deg);
+}
+
+#player.jumping .character-body .arm.left {
+    animation-play-state: paused;
+    transform: rotate(-50deg);
+}
+
+#player.jumping .character-body .arm.right {
+    animation-play-state: paused;
+    transform: rotate(50deg);
+}
+
+/* 엔딩 상봉 시 하트비트 */
+#target-npc.celebrate {
+    animation: heartbeat 1s ease-in-out infinite alternate;
+}
+
+/* --- 장애물 디자인 --- */
+.obstacle {
+    position: absolute;
+    bottom: 0px;
+    width: 45px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ff5252 0%, #d63031 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 4px 10px rgba(214, 48, 49, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    z-index: 4;
+    will-change: left;
+}
+
+/* 장애물 데코 텍스트 */
+.obstacle-label {
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* --- 런 입자 / 먼지 이펙트 --- */
+.dust-particle {
+    position: absolute;
+    background: rgba(255,255,255,0.25);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 3;
+    animation: fadeDust 0.5s ease-out forwards;
+}
+
+/* --- 플레이 화면 HUD --- */
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 8;
+    background: linear-gradient(to bottom, rgba(9, 19, 16, 0.95) 0%, rgba(9, 19, 16, 0) 100%);
+    pointer-events: none;
+}
+
+.hud-item {
+    pointer-events: auto;
+    background: rgba(15, 32, 27, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
+    padding: 8px 16px;
+    border-radius: 30px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+.hud-title {
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.hud-val {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 18px;
+    color: #00ffd2;
+}
+
+.icon-btn {
+    pointer-events: auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-border);
+    background: rgba(15, 32, 27, 0.85);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+    box-shadow: var(--shadow);
+}
+
+/* 패럴랙스 구름 배경 */
+.cloud-bg {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* --- 키프레임 애니메이션 --- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes scrollFloor {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-40px); }
+}
+
+@keyframes runMotion {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(-4px) scaleY(0.96); }
+}
+
+@keyframes heartbeat {
+    from { transform: scale(1); box-shadow: 0 0 10px rgba(255, 224, 102, 0.6); }
+    to { transform: scale(1.08); box-shadow: 0 0 25px rgba(255, 224, 102, 0.9); }
+}
+
+@keyframes fadeDust {
+    0% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+    100% { transform: translate(-40px, -15px) scale(0.2); opacity: 0; }
+}
+
+/* 오답 흔들기 */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+
+/* 팔 흔들기 애니메이션 */
+@keyframes swingLeft {
+    0% { transform: rotate(30deg); }
+    100% { transform: rotate(-35deg); }
+}
+
+@keyframes swingRight {
+    0% { transform: rotate(-35deg); }
+    100% { transform: rotate(30deg); }
+}
+
+/* 다리 교차 달리기 애니메이션 */
+@keyframes runLeft {
+    0% { transform: rotate(40deg); }
+    100% { transform: rotate(-35deg); }
+}
+
+@keyframes runRight {
+    0% { transform: rotate(-35deg); }
+    100% { transform: rotate(40deg); }
+}

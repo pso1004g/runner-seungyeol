@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>박승열 계장의 질주 - 채승연 계장을 찾아라!</title>
+    <meta name="description" content="양주 장흥농협 스페셜 러닝 액션 게임: 다가오는 업무 장애물을 점프로 뛰어넘고 채승연 계장님을 만나 우대 쿠폰을 받으세요!">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <!-- 1. 시작 인트로 화면 (Intro Screen) -->
+        <div id="start-screen" class="screen active">
+            <div class="panel">
+                <span style="font-size: 40px; margin-bottom: 5px; filter: drop-shadow(0 0 10px rgba(0, 255, 210, 0.4));">🏃‍♂️</span>
+                <h1 class="game-title">박승열 계장의 질주</h1>
+                <p class="game-subtitle">양주 장흥농협 스페셜 이벤트</p>
+                
+                <div class="game-desc">
+                    <h4>🏃 플레이 가이드</h4>
+                    <ul>
+                        <li><b>조작 방법</b>: 모바일은 <b>[화면 터치]</b>, PC는 <b>[스페이스바]</b>를 누르면 점프합니다.</li>
+                        <li><b>게임 목표</b>: 다가오는 과도한 업무 장애물들을 피해 <b>500m</b> 지점까지 달리세요!</li>
+                        <li>장애물에 부딪히면 박승열 계장님이 지쳐 쓰러집니다.</li>
+                        <li>최종 목표인 채승연 계장님을 만나면 대박 쿠폰을 획득합니다!</li>
+                    </ul>
+                </div>
+                
+                <button id="start-btn" class="btn">⚡ 질주 시작하기</button>
+                
+                <div style="width: 100%; margin-top: 20px;">
+                    <h4 style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-align: left;">🏆 명예의 전당 (최단 클리어 기록)</h4>
+                    <div id="rank-list" class="rank-list">
+                        <!-- 스크립트에서 자동 주입 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 게임플레이 스테이지 화면 (Gameplay Screen) -->
+        <div id="game-stage-screen" class="screen">
+            <!-- 상단 HUD 정보 -->
+            <div id="hud">
+                <div class="hud-item">
+                    <span class="hud-title">🏃 달린 거리:</span>
+                    <span class="hud-val"><span id="distance-val">0</span>m</span>
+                    <span style="color: var(--text-muted); font-size: 11px;">/ 500m</span>
+                </div>
+                
+                <button id="sound-btn" class="icon-btn" title="사운드 토글">🔊</button>
+            </div>
+            
+            <!-- 플레이 스크롤 영역 -->
+            <div id="game-stage">
+                <!-- 패럴랙스 그리드 바닥 -->
+                <div id="floor-grid"></div>
+                
+                <!-- 플레이어 캐릭터 (박승열 계장) -->
+                <div id="player" class="running">
+                    <div class="character-head" style="background-image: url('pys.jpg');"></div>
+                    <div class="character-body">
+                        <div class="torso"></div>
+                        <div class="arm left"></div>
+                        <div class="arm right"></div>
+                        <div class="leg left"></div>
+                        <div class="leg right"></div>
+                    </div>
+                </div>
+                
+                <!-- 채승연 계장님 (목표 도달 시 활성화) -->
+                <div id="target-npc">
+                    <div class="character-head" style="background-image: url('csy.jpg');"></div>
+                    <div class="character-body female">
+                        <div class="torso"></div>
+                        <div class="arm left"></div>
+                        <div class="arm right"></div>
+                        <div class="leg left"></div>
+                        <div class="leg right"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 성공 화면 (Success Screen) -->
+        <div id="success-screen" class="screen">
+            <div class="panel">
+                <div style="font-size: 60px; margin-bottom: 10px; filter: drop-shadow(0 0 10px var(--primary-glow));">🎉</div>
+                <h2 class="game-title" style="font-size: 26px; margin-bottom: 8px;">상봉 성공! 목표 도달!</h2>
+                <p style="color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px;">
+                    박승열 계장님이 온갖 업무 장애물을 뚫고 드디어 채승연 계장님을 만났습니다!
+                </p>
+                
+                <div style="background: rgba(0, 168, 150, 0.1); border: 1px solid rgba(0, 168, 150, 0.25); border-radius: 12px; width: 100%; padding: 12px; margin-bottom: 24px;">
+                    <span style="font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 2px;">클리어 시간</span>
+                    <span id="clear-time-val" class="hud-val" style="font-size: 32px; color: #00ffd2;">0.00초</span>
+                </div>
+                
+                <button id="coupon-btn" class="btn" style="background: linear-gradient(135deg, #f5a623 0%, #ff793f 100%); box-shadow: 0 4px 15px rgba(245, 166, 35, 0.4);">🎁 환율 우대 쿠폰 받기</button>
+                <button id="restart-btn" class="btn btn-secondary">🔄 다시 플레이</button>
+            </div>
+        </div>
+
+        <!-- 4. 실패 화면 (Game Over Screen) -->
+        <div id="fail-screen" class="screen">
+            <div class="panel">
+                <div style="font-size: 60px; margin-bottom: 10px; filter: drop-shadow(0 0 10px rgba(255, 82, 82, 0.3));">💥</div>
+                <h2 class="game-title" style="font-size: 26px; margin-bottom: 8px; color: #ff5252; background: none; -webkit-text-fill-color: initial;">업무 과다로 탈진!</h2>
+                <p style="color: var(--text-muted); font-size: 14px; line-height: 1.5; margin-bottom: 24px;">
+                    박승열 계장님이 쏟아지는 업무 장애물을 넘지 못하고 쓰러졌습니다... 다시 도전할까요?
+                </p>
+                
+                <button id="retry-btn" class="btn" style="background: linear-gradient(135deg, #ff5252 0%, #d63031 100%); box-shadow: 0 4px 15px rgba(214, 48, 49, 0.4);">🔄 다시 달리기</button>
+                <button onclick="showScreen('start-screen'); playSound('start');" class="btn btn-secondary">🏠 메인 화면으로</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
